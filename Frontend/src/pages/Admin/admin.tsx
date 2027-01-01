@@ -251,6 +251,14 @@ export default function AdminPage() {
   };
   const addSemester = () => setContent((prev) => ({ ...prev, hallOfFameSemesters: [...prev.hallOfFameSemesters, { slug: `semester-${Date.now()}`, title: "New Semester", year: "2026", description: "Details...", members: [] }] }));
   const removeSemester = (index: number) => setContent((prev) => ({ ...prev, hallOfFameSemesters: prev.hallOfFameSemesters.filter((_, i) => i !== index) }));
+  const moveSemester = (index: number, direction: -1 | 1) => setContent((prev) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= prev.hallOfFameSemesters.length) return prev;
+
+    const semesters = [...prev.hallOfFameSemesters];
+    [semesters[index], semesters[targetIndex]] = [semesters[targetIndex], semesters[index]];
+    return { ...prev, hallOfFameSemesters: semesters };
+  });
 
   const updateNotice = (index: number, field: keyof NoticeItem, value: string) => {
     const next = [...content.notices];
@@ -516,9 +524,33 @@ export default function AdminPage() {
         {activeTab === "hallOfFame" && (
           <section className="rounded-[32px] border border-white/10 bg-zinc-900/80 p-8">
             <h2 className="text-2xl font-semibold text-white">Hall of Fame</h2>
+            <p className="mt-2 text-sm text-zinc-400">Use the arrows to set the order shown in the Hall of Fame menu and semester list. The first semester appears at the top.</p>
             <div className="mt-6 space-y-4">
               {content.hallOfFameSemesters.map((semester, index) => (
                 <div key={`hof-${index}`} className="rounded-[24px] border border-white/10 bg-black/30 p-4">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-zinc-300">Position {index + 1}</span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => moveSemester(index, -1)}
+                        disabled={index === 0}
+                        aria-label={`Move ${semester.title} up`}
+                        className="rounded-full border border-white/10 px-3 py-1 text-sm text-zinc-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Move up
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveSemester(index, 1)}
+                        disabled={index === content.hallOfFameSemesters.length - 1}
+                        aria-label={`Move ${semester.title} down`}
+                        className="rounded-full border border-white/10 px-3 py-1 text-sm text-zinc-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Move down
+                      </button>
+                    </div>
+                  </div>
                   <div className="grid gap-4 md:grid-cols-2">
                     <Field label="Slug" value={semester.slug} onChange={(value) => updateSemester(index, "slug", value)} />
                     <Field label="Title" value={semester.title} onChange={(value) => updateSemester(index, "title", value)} />

@@ -22,9 +22,10 @@ export default function Navbar() {
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const { content } = useSiteContent();
 
-  const hallOfFameItems = [...content.hallOfFameSemesters]
-    .sort((left, right) => right.year.localeCompare(left.year) || right.title.localeCompare(left.title))
-    .map((semester) => ({ to: `/hall-of-fame/${semester.slug}`, label: semester.title }));
+  const hallOfFameItems = content.hallOfFameSemesters.map((semester) => ({
+    to: `/hall-of-fame/${semester.slug}`,
+    label: semester.title,
+  }));
 
   const linkClasses = (isActive: boolean) =>
     `rounded-full px-3 py-1.5 text-[13px] font-medium transition-all duration-200 whitespace-nowrap ${
